@@ -154,7 +154,7 @@ public class ShizukuConfigManager extends ConfigManager {
             }
         }
 
-        for (int userId : UserManagerCompat.getUserIdsNoThrow()) {
+        for (int userId : ShizukuService.getUserIds()) {
             for (PackageInfo pi : InstalledPackagesCompat.get(PackageManager.GET_PERMISSIONS, userId)) {
                 if (pi == null
                         || pi.applicationInfo == null

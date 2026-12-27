@@ -19,8 +19,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import kotlin.collections.ArraysKt;
@@ -99,6 +101,7 @@ public class ShizukuConfigManager extends ConfigManager {
     };
 
     private final ShizukuConfig config;
+    private final Map<Integer, ShizukuConfig.PackageEntry> entriesByUid = new HashMap<>();
 
     public ShizukuConfigManager() {
         this.config = load();
@@ -145,6 +148,9 @@ public class ShizukuConfigManager extends ConfigManager {
                 LOGGER.i("remove config for uid %d since the packages for it changed", entry.uid);
                 config.packages.remove(entry);
                 changed = true;
+            } else {
+                // Preserve the first match if an existing file has duplicate UIDs.
+                entriesByUid.putIfAbsent(entry.uid, entry);
             }
         }
 
@@ -169,7 +175,19 @@ public class ShizukuConfigManager extends ConfigManager {
                 List<String> packages = new ArrayList<>();
                 packages.add(pi.packageName);
 
-                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, allowed ? ConfigManager.FLAG_ALLOWED : 0);
+                // The runtime permission may not be granted (or may even be unreadable) on newer
+                // Android versions, but it must not override a decision that already exists in
+                // shizuku.json. Otherwise every server start would revoke all authorizations for
+                // clients that rely on the config flags (which is the normal case since v11).
+                ShizukuConfig.PackageEntry entry = findLocked(uid);
+                int values;
+                if (entry != null && (entry.flags & ConfigManager.MASK_PERMISSION) != 0) {
+                    values = entry.flags & ConfigManager.MASK_PERMISSION;
+                } else {
+                    values = allowed ? ConfigManager.FLAG_ALLOWED : 0;
+                }
+
+                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, values);
                 changed = true;
             }
         }
@@ -191,12 +209,7 @@ public class ShizukuConfigManager extends ConfigManager {
     }
 
     private ShizukuConfig.PackageEntry findLocked(int uid) {
-        for (ShizukuConfig.PackageEntry entry : config.packages) {
-            if (uid == entry.uid) {
-                return entry;
-            }
-        }
-        return null;
+        return entriesByUid.get(uid);
     }
 
     @Nullable
@@ -207,16 +220,19 @@ public class ShizukuConfigManager extends ConfigManager {
     }
 
     private void updateLocked(int uid, List<String> packages, int mask, int values) {
+        boolean changed = false;
         ShizukuConfig.PackageEntry entry = findLocked(uid);
         if (entry == null) {
             entry = new ShizukuConfig.PackageEntry(uid, mask & values);
             config.packages.add(entry);
+            entriesByUid.put(uid, entry);
+            changed = true;
         } else {
             int newValue = (entry.flags & ~mask) | (mask & values);
-            if (newValue == entry.flags) {
-                return;
+            if (newValue != entry.flags) {
+                entry.flags = newValue;
+                changed = true;
             }
-            entry.flags = newValue;
         }
         if (packages != null) {
             for (String packageName : packages) {
@@ -224,9 +240,12 @@ public class ShizukuConfigManager extends ConfigManager {
                     continue;
                 }
                 entry.packages.add(packageName);
+                changed = true;
             }
         }
-        scheduleWriteLocked();
+        if (changed) {
+            scheduleWriteLocked();
+        }
     }
 
     public void update(int uid, List<String> packages, int mask, int values) {
@@ -241,6 +260,13 @@ public class ShizukuConfigManager extends ConfigManager {
             return;
         }
         config.packages.remove(entry);
+        entriesByUid.remove(uid);
+        for (ShizukuConfig.PackageEntry remaining : config.packages) {
+            if (remaining.uid == uid) {
+                entriesByUid.put(uid, remaining);
+                break;
+            }
+        }
         scheduleWriteLocked();
     }
 

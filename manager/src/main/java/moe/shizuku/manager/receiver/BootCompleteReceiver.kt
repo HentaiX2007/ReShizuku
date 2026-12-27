@@ -6,42 +6,61 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.provider.Settings
 import android.util.Log
-import androidx.annotation.RequiresApi
 import com.topjohnwu.superuser.Shell
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import moe.shizuku.manager.AppConstants
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.LaunchMethod
-import moe.shizuku.manager.adb.AdbClient
-import moe.shizuku.manager.adb.AdbKey
-import moe.shizuku.manager.adb.AdbMdns
-import moe.shizuku.manager.adb.PreferenceAdbKeyStore
+import moe.shizuku.manager.auto.AutoResume
+import moe.shizuku.manager.auto.AutoResumeScheduler
 import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.utils.UserHandleCompat
+import moe.shizuku.manager.watchdog.WatchdogCore
 import rikka.shizuku.Shizuku
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
+/**
+ * 开机 / 升级后的启动入口。
+ *
+ * 启动路径（ADB 模式下全部默认关闭，由设置页开关控制）：
+ * - auto_resume 开开：由 [AutoResumeService] 监督，负责开机启动、Wi-Fi 恢复与重试（#2853）
+ * - 仅 watchdog 开开：静默拉起一次，无前台服务、无通知（#2689）
+ * - root 模式：保持原有行为
+ */
 class BootCompleteReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (Intent.ACTION_LOCKED_BOOT_COMPLETED != intent.action
-            && Intent.ACTION_BOOT_COMPLETED != intent.action) {
+        val action = intent.action
+        if (action != Intent.ACTION_LOCKED_BOOT_COMPLETED
+            && action != Intent.ACTION_BOOT_COMPLETED
+            && action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) {
             return
         }
 
-        if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
+        if (UserHandleCompat.myUserId() > 0) return
+
+        Log.i(AppConstants.TAG, "BootCompleteReceiver: received $action")
 
         if (ShizukuSettings.getLastLaunchMode() == LaunchMethod.ROOT) {
+            if (Shizuku.pingBinder()) return
             rootStart(context)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
+        } else if (AutoResume.isEnabled()) {
+            if (AutoResume.canRun(context)) {
+                AutoResumeScheduler.schedule(context)
+                AutoResume.startService(context)
+            } else {
+                Log.w(AppConstants.TAG, "Auto-resume is enabled but its prerequisites are missing")
+            }
+        } else if (ShizukuSettings.isWatchdogEnabled()
+            && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
             && context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
-            && ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB) {
-            adbStart(context)
+            && ShizukuSettings.getLastLaunchMode() == LaunchMethod.ADB
+        ) {
+            // 看门狗打开时开机静默拉起一次（#2689：幂等检查 server 存活，必要时用无线调试端口重拉）
+            val pending = goAsync()
+            WatchdogCore.ensureServer(context, ignoreSwitch = true) {
+                pending.finish()
+            }
         } else {
             Log.w(AppConstants.TAG, "No support start on boot")
         }
@@ -55,41 +74,5 @@ class BootCompleteReceiver : BroadcastReceiver() {
         }
 
         Shell.cmd(Starter.internalCommand).exec()
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun adbStart(context: Context) {
-        val cr = context.contentResolver
-        try {
-            Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
-            Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
-            Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
-        } catch (_: SecurityException) {
-            // Android 17 also requires the system-only MANAGE_DEBUGGING permission,
-            // continue in case wireless debugging is already enabled
-        }
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            val latch = CountDownLatch(1)
-            val adbMdns = AdbMdns(context, AdbMdns.TLS_CONNECT) { port ->
-                if (port <= 0) return@AdbMdns
-                try {
-                    val keystore = PreferenceAdbKeyStore(ShizukuSettings.getPreferences())
-                    val key = AdbKey(keystore, "shizuku")
-                    val client = AdbClient("127.0.0.1", port, key)
-                    client.connect()
-                    client.shellCommand(Starter.internalCommand, null)
-                    client.close()
-                } catch (_: Exception) {
-                }
-                latch.countDown()
-            }
-            if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1) {
-                adbMdns.start()
-                latch.await(3, TimeUnit.SECONDS)
-                adbMdns.stop()
-            }
-            pending.finish()
-        }
     }
 }

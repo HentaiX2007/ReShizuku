@@ -121,6 +121,8 @@ abstract class HomeActivity : AppBarActivity() {
                 MaterialAlertDialogBuilder(this)
                     .setMessage(R.string.dialog_stop_message)
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
+                        // 用户主动停止，自动拉起（自动恢复 / 看门狗）不得再拉起（#2689）
+                        ShizukuSettings.setWatchdogUserStopped(true)
                         try {
                             Shizuku.exit()
                         } catch (e: Throwable) {

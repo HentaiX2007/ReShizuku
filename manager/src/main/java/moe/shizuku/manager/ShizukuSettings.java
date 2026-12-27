@@ -25,6 +25,9 @@ public class ShizukuSettings {
     public static final String NIGHT_MODE = "night_mode";
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
+    public static final String AUTO_RESUME = "auto_resume";
+    public static final String WATCHDOG_ENABLED = "watchdog_enabled";
+    public static final String WATCHDOG_USER_STOPPED = "watchdog_user_stopped";
 
     private static SharedPreferences sPreferences;
 
@@ -82,6 +85,40 @@ public class ShizukuSettings {
 
     public static void setLastLaunchMode(@LaunchMethod int method) {
         getPreferences().edit().putInt("mode", method).apply();
+    }
+
+    /**
+     * 无线调试自动启动 / 自动恢复开关（默认关闭）。
+     */
+    public static boolean getAutoResume() {
+        return getPreferences().getBoolean(AUTO_RESUME, false);
+    }
+
+    public static void setAutoResume(boolean enabled) {
+        getPreferences().edit().putBoolean(AUTO_RESUME, enabled).apply();
+    }
+
+    /**
+     * 看门狗开关，关闭时不注册任何监听，行为与官方版一致（默认关闭）。
+     */
+    public static boolean isWatchdogEnabled() {
+        return getPreferences().getBoolean(WATCHDOG_ENABLED, false);
+    }
+
+    public static void setWatchdogEnabled(boolean enabled) {
+        getPreferences().edit().putBoolean(WATCHDOG_ENABLED, enabled).apply();
+    }
+
+    /**
+     * 用户主动停止服务后置为 true，所有自动拉起路径（开机 / 自动恢复 / 看门狗）读到后都不再自动拉起，
+     * 直到用户手动启动服务或重新打开某个自动开关。
+     */
+    public static boolean isWatchdogUserStopped() {
+        return getPreferences().getBoolean(WATCHDOG_USER_STOPPED, false);
+    }
+
+    public static void setWatchdogUserStopped(boolean stopped) {
+        getPreferences().edit().putBoolean(WATCHDOG_USER_STOPPED, stopped).apply();
     }
 
     @AppCompatDelegate.NightMode

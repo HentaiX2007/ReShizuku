@@ -19,6 +19,7 @@ import moe.shizuku.manager.adb.AdbKey
 import moe.shizuku.manager.adb.AdbKeyException
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.app.AppBarActivity
+import moe.shizuku.manager.auto.AutoResumeEngine
 import moe.shizuku.manager.databinding.StarterActivityBinding
 import rikka.lifecycle.Resource
 import rikka.lifecycle.Status
@@ -42,6 +43,12 @@ class StarterActivity : AppBarActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // 手动启动会先杀掉旧 server，这期间自动拉起让位给人工操作（#2689）
+        AutoResumeEngine.beginManualStart()
+
+        // 用户手动启动，解除"手动停止后不自动拉起"的抑制状态（#2689）
+        ShizukuSettings.setWatchdogUserStopped(false)
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeAsUpIndicator(R.drawable.ic_close_24)
@@ -91,6 +98,11 @@ class StarterActivity : AppBarActivity() {
             }
             binding.text1.text = output
         }
+    }
+
+    override fun onDestroy() {
+        AutoResumeEngine.endManualStart()
+        super.onDestroy()
     }
 
     companion object {

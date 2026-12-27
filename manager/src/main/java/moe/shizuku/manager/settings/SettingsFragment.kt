@@ -12,17 +12,22 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.*
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.ShizukuSettings.AUTO_RESUME
 import moe.shizuku.manager.ShizukuSettings.KEEP_START_ON_BOOT
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.app.ThemeHelper.KEY_BLACK_NIGHT_THEME
 import moe.shizuku.manager.app.ThemeHelper.KEY_USE_SYSTEM_COLOR
+import moe.shizuku.manager.auto.AutoResume
 import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.receiver.BootCompleteReceiver
 import moe.shizuku.manager.utils.CustomTabsHelper
+import moe.shizuku.manager.watchdog.WatchdogBootstrap
+import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.core.util.ResourceUtils
 import rikka.material.app.LocaleDelegate
 import rikka.recyclerview.addEdgeSpacing
@@ -39,6 +44,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
     private lateinit var nightModePreference: IntegerSimpleMenuPreference
     private lateinit var blackNightThemePreference: TwoStatePreference
     private lateinit var startOnBootPreference: TwoStatePreference
+    private lateinit var autoResumePreference: TwoStatePreference
+    private lateinit var watchdogPreference: TwoStatePreference
     private lateinit var startupPreference: PreferenceCategory
     private lateinit var translationPreference: Preference
     private lateinit var translationContributorsPreference: Preference
@@ -56,6 +63,8 @@ class SettingsFragment : PreferenceFragmentCompat() {
         nightModePreference = findPreference(KEY_NIGHT_MODE)!!
         blackNightThemePreference = findPreference(KEY_BLACK_NIGHT_THEME)!!
         startOnBootPreference = findPreference(KEEP_START_ON_BOOT)!!
+        autoResumePreference = findPreference(AUTO_RESUME)!!
+        watchdogPreference = findPreference(ShizukuSettings.WATCHDOG_ENABLED)!!
         startupPreference = findPreference("startup")!!
         translationPreference = findPreference("translation")!!
         translationContributorsPreference = findPreference("translation_contributors")!!
@@ -67,10 +76,78 @@ class SettingsFragment : PreferenceFragmentCompat() {
         startOnBootPreference.onPreferenceChangeListener =
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is Boolean) {
-                    context.packageManager.setComponentEnabled(componentName, newValue)
-                    context.packageManager.isComponentEnabled(componentName) == newValue
+                    if (!newValue && ShizukuSettings.getAutoResume()) {
+                        // 自动恢复依赖开机广播，先关自动恢复（#2853）
+                        showAutoResumeDialog(
+                            R.string.auto_resume_blocks_boot_toggle_title,
+                            R.string.auto_resume_blocks_boot_toggle_message,
+                        )
+                        false
+                    } else {
+                        context.packageManager.setComponentEnabled(componentName, newValue)
+                        context.packageManager.isComponentEnabled(componentName) == newValue
+                    }
                 } else false
             }
+
+        autoResumePreference.isChecked = ShizukuSettings.getAutoResume()
+        autoResumePreference.onPreferenceChangeListener =
+            Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
+                if (newValue !is Boolean) return@OnPreferenceChangeListener false
+                if (!newValue) {
+                    AutoResume.setEnabled(context, false)
+                    return@OnPreferenceChangeListener true
+                }
+                when {
+                    !AutoResume.isSupported() -> {
+                        showAutoResumeDialog(
+                            R.string.auto_resume_unsupported_title,
+                            R.string.auto_resume_unsupported_message,
+                        )
+                        false
+                    }
+                    !AutoResume.hasPermission(context) -> {
+                        showAutoResumeDialog(
+                            R.string.auto_resume_permission_required_title,
+                            R.string.auto_resume_permission_required_message,
+                        )
+                        false
+                    }
+                    !AutoResume.hasStoredAdbKey() -> {
+                        showAutoResumeDialog(
+                            R.string.auto_resume_pair_required_title,
+                            R.string.auto_resume_pair_required_message,
+                        )
+                        false
+                    }
+                    else -> {
+                        AutoResume.setEnabled(context, true)
+                        context.packageManager.setComponentEnabled(componentName, true)
+                        startOnBootPreference.isChecked = true
+                        true
+                    }
+                }
+            }
+
+        watchdogPreference.isChecked = ShizukuSettings.isWatchdogEnabled()
+        watchdogPreference.onPreferenceChangeListener =
+            Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
+                if (newValue is Boolean) {
+                    ShizukuSettings.setWatchdogEnabled(newValue)
+                    if (newValue) {
+                        // 显式打开代表用户要求自动拉起，解除"手动停止"抑制（#2689）
+                        ShizukuSettings.setWatchdogUserStopped(false)
+                        WatchdogService.start(context)
+                        WatchdogBootstrap.ensure(context)
+                    } else {
+                        // 关闭时同时清除抑制标记，避免下次开启后失效（#2689）
+                        ShizukuSettings.setWatchdogUserStopped(false)
+                        WatchdogService.stop(context)
+                    }
+                    true
+                } else false
+            }
+
         languagePreference.onPreferenceChangeListener =
             Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->
                 if (newValue is String) {
@@ -156,6 +233,14 @@ class SettingsFragment : PreferenceFragmentCompat() {
         }
 
         return recyclerView
+    }
+
+    private fun showAutoResumeDialog(titleRes: Int, messageRes: Int) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(titleRes)
+            .setMessage(messageRes)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun setupLocalePreference() {

@@ -128,4 +128,36 @@
     <string name="home_app_management_empty">已请求或声明 Shizuku 的应用程序将显示在此处。</string>
     <string name="home_adb_is_limited_title">您需要进行额外的步骤</string>
     <string name="home_adb_is_limited_description">您的设备制造商限制了 adb 的权限，使用 Shizuku 的应用无法正常工作。\n\n通常，在“开发者选项”中调整一些选项即可解除此限制。请阅读帮助来了解具体的操作方式。\n\n您可能需要重新启动 Shizuku 以使操作生效。</string>
+
+    <!-- 自动启动 / 自动恢复 / 看门狗（无线调试） -->
+    <string name="settings_auto_resume">自动启动与恢复（无线调试）</string>
+    <string name="settings_auto_resume_summary">开机后自动启动 Shizuku，并在 Wi-Fi 恢复或服务停止后自动重启（通过重新打开无线调试实现）。默认关闭。需要先完成一次无线调试配对并授予 WRITE_SECURE_SETTINGS。手动停止服务后会暂停自动拉起，直到再次手动启动。</string>
+    <string name="settings_watchdog">自动恢复服务（看门狗）</string>
+    <string name="settings_watchdog_summary">Shizuku 意外停止（例如无线调试断开）后尝试静默重启，不显示通知。默认关闭，仅在通过无线调试启动时生效。手动停止服务后会暂停自动拉起，直到再次手动启动。</string>
+    <string name="auto_resume_permission_required_title">需要权限</string>
+    <string name="auto_resume_permission_required_message">自动启动与恢复需要 WRITE_SECURE_SETTINGS 权限。请使用以下命令授予：\n\npm grant moe.remixqq.shizuku android.permission.WRITE_SECURE_SETTINGS</string>
+    <string name="auto_resume_pair_required_title">请先配对无线调试</string>
+    <string name="auto_resume_pair_required_message">请先通过无线调试启动一次 Shizuku 以保存 ADB 配对密钥，然后再打开自动启动与恢复。</string>
+    <string name="auto_resume_unsupported_title">不支持</string>
+    <string name="auto_resume_unsupported_message">自动启动与恢复需要 Android 11 或更高版本。</string>
+    <string name="auto_resume_blocks_boot_toggle_title">自动启动与恢复已开启</string>
+    <string name="auto_resume_blocks_boot_toggle_message">自动启动与恢复开启时，开机广播接收器必须保持启用。请先关闭自动启动与恢复。</string>
+    <string name="notification_channel_auto_resume">自动启动与恢复</string>
+    <string name="notification_channel_auto_resume_description">Shizuku 无线调试自动启动与恢复状态</string>
+    <string name="notification_auto_resume_title">Shizuku 自动恢复</string>
+    <string name="notification_auto_resume_active">已开启 · Shizuku 正在运行</string>
+    <string name="notification_auto_resume_restarting">正在通过无线调试重启 Shizuku…</string>
+    <string name="notification_auto_resume_waiting_wifi">已开启 · 等待 Wi-Fi</string>
+    <string name="notification_auto_resume_retry">已开启 · 等待重试重启 Shizuku</string>
+    <string name="notification_auto_resume_permission">已开启 · 缺少 WRITE_SECURE_SETTINGS 权限</string>
+    <string name="notification_auto_resume_pair">已开启 · 请先通过无线调试启动一次以完成配对</string>
+    <string name="notification_auto_resume_user_stopped">已暂停 · Shizuku 已被手动停止</string>
+    <string name="notification_auto_resume_turn_off">关闭</string>
+
+    <!-- 首页 - 自启动限制提示 -->
+    <string name="home_autostart_extra_steps_title">让自启动更可靠</string>
+    <string name="home_autostart_extra_steps_description">部分设备会阻止 Shizuku 在重启或唤醒后自动启动。请允许它在后台运行。小米 / MIUI 设备还需要在 MIUI 安全中心中允许 Shizuku 自启动。</string>
+    <string name="home_autostart_button_battery">允许后台运行</string>
+    <string name="home_autostart_button_miui">打开 MIUI 自启动设置</string>
+    <string name="home_autostart_button_dismiss">不再显示</string>
 </resources>

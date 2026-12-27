@@ -20,9 +20,52 @@ Shizuku 的社区分支：完整适配 **Android 17（API 37）**，并加入自
 
 ## 它是什么
 
-Shizuku 让应用以 root 或 shell（ADB）权限调用系统 API：由一个以 root/ADB 运行的轻量服务端代理
-系统 API 调用，客户端应用拿到服务端 binder 后即可使用高权限接口，几乎等同于直接调用系统 API。
-详细原理见[上游文档](https://github.com/RikkaApps/Shizuku#how-does-shizuku-work)。
+ReShizuku（Shizuku）让应用以 **root 或 shell（ADB）权限**调用 Android 系统 API，
+无需为每个功能拼装 `su` 命令行。对开发者而言，使用体验和直接调用系统 API 几乎没有区别。
+
+## 工作原理
+
+### 为什么不用 su shell
+
+开发需要 root 权限的功能时，最常见的做法是在 `su` shell 里执行命令（例如用 `pm enable/disable`
+控制组件）。这种方式缺点很明显：
+
+1. **非常慢**——每次调用都要创建新进程；
+2. 需要解析命令行输出文本，**极不可靠**；
+3. 能做的事受限于命令行工具暴露的功能；
+4. 即使 ADB 权限已经足够，应用仍然被要求 root。
+
+Shizuku 用完全不同的思路解决这个问题：**直接调用系统 API**。
+
+### 系统 API 的本质是 Binder IPC
+
+以 `PackageManager#getInstalledPackages()` 为例：它并不是一个本地函数，而是应用进程与
+**系统服务进程（system_server）** 之间的一次跨进程通信（IPC），Android 用 **Binder** 承载这类调用。
+
+Binder 的关键特性是：**服务端能拿到调用方的 uid 与 pid**，system_server 正是据此检查调用方
+是否持有相应权限。每个管理器 API 背后都有一个系统服务（如 `PackageManager` 对应
+`PackageManagerService`），应用只要持有该服务的 binder 就能与它通信——应用进程启动时，
+系统已经把这些 binder 分发下来了。
+
+### Shizuku 的做法：以高权限身份代理调用
+
+1. 先用 root 或 ADB 启动一个常驻进程 **Shizuku server**（以 root / shell 身份运行，天然拥有更高权限）；
+2. 应用启动时，server 把自己的 **binder** 推送给应用
+   （客户端侧的 [`rikka.shizuku.ShizukuProvider`](api/provider/src/main/java/rikka/shizuku/ShizukuProvider.java)）；
+3. 应用把系统服务调用交给 Shizuku server **代理**：server 以 shell/root 身份转发给 system_server，
+   再把结果返回应用；
+4. Binder 报告的调用方身份是 shell/root，高权限检查因此得以通过。
+
+代理的核心实现在 [`Service#transactRemote`](api/server-shared/src/main/java/rikka/shizuku/server/Service.java)
+（服务端转发）与 [`ShizukuBinderWrapper`](api/api/src/main/java/rikka/shizuku/ShizukuBinderWrapper.java)
+（客户端把普通 binder 调用透明转成 `transactRemote`）。
+
+### 权限控制
+
+谁能使用这套能力由管理器与服务端统一控制：客户端应用声明
+`moe.shizuku.manager.permission.API_V23`，由管理器授权、服务端记录（`shizuku.json`）并强制生效。
+授权后应用即可像调用普通系统 API 一样使用高权限接口；`UserService` 机制还允许应用把自己的代码
+跑在 server 的身份下。
 
 ReShizuku 沿用同一套协议，**第三方客户端应用无需任何修改**。
 

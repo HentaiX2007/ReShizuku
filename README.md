@@ -16,6 +16,8 @@ Shizuku 的社区分支：完整适配 **Android 17（API 37）**，并加入自
 - 包名 `moe.remixqq.shizuku`，应用名 **ReShizuku**
 - ⚠ 与官方签名的 Shizuku **不能共存**：两者声明同名权限，同时安装会失败
 
+各版本更新内容见 [Releases](https://github.com/HentaiX2007/ReShizuku/releases)。
+
 ## 它是什么
 
 Shizuku 让应用以 root 或 shell（ADB）权限调用系统 API：由一个以 root/ADB 运行的轻量服务端代理
@@ -23,26 +25,6 @@ Shizuku 让应用以 root 或 shell（ADB）权限调用系统 API：由一个�
 详细原理见[上游文档](https://github.com/RikkaApps/Shizuku#how-does-shizuku-work)。
 
 ReShizuku 沿用同一套协议，**第三方客户端应用无需任何修改**。
-
-## 本次分支的主要更新
-
-### Android 17（API 37）适配
-
-- 修复「已授权 0 个应用」/ 应用列表无法加载
-  （`IPackageManager.getInstalledPackages` 返回类型由 `ParceledListSlice` 变为 `PackageInfoList`）
-- 修复启动时客户端收不到 binder、多用户枚举失败（`IUserManager.getUsers` 签名变更）
-- 无线调试开关在 Android 17 上不再崩溃（`MANAGE_DEBUGGING` 权限限制，自动降级为手动引导）
-- 授权状态修复：`shizuku.json` 已有授权不被覆盖、请求方进程退出也保存授权结果、
-  新装应用不消失、授权计数实时刷新
-- 管理器 APK 更新后服务端自动重载新代码
-
-### 新功能（默认关闭，在设置页开启）
-
-| 功能 | 说明 |
-| --- | --- |
-| 自启动 / 自动恢复 | 开机通过无线调试自启；Wi-Fi 恢复或服务意外退出后自动重拉；可选看门狗静默守护。手动停止服务后绝不自动拉起 |
-| 分屏无线 ADB 配对 | 内置数字键盘输入配对码，设置页在旁边打开（Android 12L+） |
-| 多用户 / 分身 | 支持从非主用户启动使用；分身、私密空间中的应用也可请求授权，弹窗标注来源用户 |
 
 ## 使用
 

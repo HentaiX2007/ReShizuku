@@ -14,7 +14,6 @@ import moe.shizuku.manager.ShizukuSettings.LaunchMethod
 import moe.shizuku.manager.auto.AutoResume
 import moe.shizuku.manager.auto.AutoResumeScheduler
 import moe.shizuku.manager.starter.Starter
-import moe.shizuku.manager.utils.UserHandleCompat
 import moe.shizuku.manager.watchdog.WatchdogCore
 import rikka.shizuku.Shizuku
 
@@ -36,8 +35,6 @@ class BootCompleteReceiver : BroadcastReceiver() {
         ) {
             return
         }
-
-        if (UserHandleCompat.myUserId() > 0) return
 
         Log.i(AppConstants.TAG, "BootCompleteReceiver: received $action")
 

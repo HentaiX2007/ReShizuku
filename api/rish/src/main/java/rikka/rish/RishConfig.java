@@ -38,7 +38,15 @@ public class RishConfig {
         if (libraryPath == null) {
             System.loadLibrary("rish");
         } else {
-            System.load(libraryPath + "/librish.so");
+            try {
+                System.load(libraryPath + "/librish.so");
+            } catch (UnsatisfiedLinkError e) {
+                // Some Android 16+ builds (for example OneUI 8.5) reject absolute paths from
+                // app_process with the nativeloader namespace restrictions. The classloader
+                // search path still resolves the APK's own library.
+                Log.w(TAG, "System.load failed, falling back to loadLibrary: " + e.getMessage());
+                System.loadLibrary("rish");
+            }
         }
     }
 

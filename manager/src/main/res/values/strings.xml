@@ -12,7 +12,7 @@
 
     <!-- Home - Adb -->
     <string name="home_adb_title"><![CDATA[Start by connecting to a computer]]></string>
-    <string name="home_adb_description"><![CDATA[For devices without root, you need to use adb to start Shizuku (requires computer connection). This process needs to be repeated every time the device is restarted. Please <b><a href=\"%1$s\">read the help</a></b>.]]></string>
+    <string name="home_adb_description"><![CDATA[For devices without root, you need to use adb to start ReShizuku (requires computer connection). This process needs to be repeated every time the device is restarted. Please <b><a href=\"%1$s\">read the help</a></b>.]]></string>
     <string name="home_adb_button_view_help">Read help</string>
     <string name="home_adb_button_view_command">View command</string>
     <string name="home_adb_dialog_view_command_message"><![CDATA[<font face="monospace">%1$s</font><br><br>* There are some other considerations, please confirm that you have read the help first.]]></string>
@@ -21,13 +21,13 @@
 
     <!-- Home - Wireless Adb -->
     <string name="home_wireless_adb_title"><![CDATA[Start via Wireless debugging]]></string>
-    <string name="home_wireless_adb_description"><![CDATA[On Android 11 or above, you can enable Wireless debugging and start Shizuku directly from your device, without connecting to a computer.<p>Please view the step-by-step guide first.]]></string>
+    <string name="home_wireless_adb_description"><![CDATA[On Android 11 or above, you can enable Wireless debugging and start ReShizuku directly from your device, without connecting to a computer.<p>Please view the step-by-step guide first.]]></string>
     <string name="home_wireless_adb_description_pre_11"><![CDATA[Before Android 11, connecting to a computer is required to enable Wireless debugging.]]></string>
     <string name="home_wireless_adb_view_guide_button">Step-by-step guide</string>
 
     <!-- Adb -->
     <string name="dialog_adb_discovery">Searching for wireless debugging service</string>
-    <string name="dialog_adb_discovery_message">Please enable \"Wireless debugging\" in \"Developer options\". \"Wireless debugging\" is automatically disabled when network changes.\n\nNote, do not disable \"Developer options\" or \"USB debugging\", or Shizuku will be stopped.</string>
+    <string name="dialog_adb_discovery_message">Please enable \"Wireless debugging\" in \"Developer options\". \"Wireless debugging\" is automatically disabled when network changes.\n\nNote, do not disable \"Developer options\" or \"USB debugging\", or ReShizuku will be stopped.</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Please try to disable and enable \"Wireless debugging\" if it keeps searching.</string>
     <string name="dialog_adb_port">Port</string>
     <string name="dialog_adb_invalid_port">Port is an integer ranging from 1 to 65535.</string>
@@ -45,22 +45,22 @@
     <string name="adb_pair_required">Please go through the pairing step first.</string>
     <string name="development_settings">Developer options</string>
     <string name="notification_settings">Notification options</string>
-    <string name="adb_pairing_tutorial_title">Pair Shizuku with your device</string>
-    <string name="adb_pairing_tutorial_content_notification">A notification from Shizuku will help you complete the pairing.</string>
+    <string name="adb_pairing_tutorial_title">Pair ReShizuku with your device</string>
+    <string name="adb_pairing_tutorial_content_notification">A notification from ReShizuku will help you complete the pairing.</string>
     <string name="adb_pairing_tutorial_content_steps">Enter \"Developer options\" - \"Wireless debugging\". Tap \"Pair device with pairing code\", you will see a six-digit code.</string>
     <string name="adb_pairing_tutorial_content_enter_pairing_code">Enter the code in the notification to complete pairing.</string>
-    <string name="adb_pairing_tutorial_content_notification_blocked">The pairing process needs you to interact with a notification from Shizuku. Please allow Shizuku to post notifications.</string>
+    <string name="adb_pairing_tutorial_content_notification_blocked">The pairing process needs you to interact with a notification from ReShizuku. Please allow ReShizuku to post notifications.</string>
     <string name="adb_pairing_tutorial_content_miui">MIUI users may need to switch notification style to \"Android\" from \"Notification\" - \"Notification shade\" in system settings.</string>
     <string name="adb_pairing_tutorial_content_miui_2">Otherwise, you may not able to enter paring code from the notification.</string>
     <string name="adb_pairing_tutorial_content_left_is_clickable">Please note, left part of the \"Wireless debugging\" option is clickable, tapping it will open a new page. Only turing on the switch on the right is incorrect.</string>
-    <string name="adb_pairing_tutorial_content_finish">Back to Shizuku and start Shizuku.</string>
-    <string name="adb_pairing_tutorial_content_network">Shizuku needs to access local network. It is controlled by the network permission.</string>
-    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">Some systems (such as MIUI) disallow apps to access the network when they are not visible, even if the app uses foreground service as standard. Please disable battery optimization features for Shizuku on such systems.</string>
+    <string name="adb_pairing_tutorial_content_finish">Back to ReShizuku and start ReShizuku.</string>
+    <string name="adb_pairing_tutorial_content_network">ReShizuku needs to access local network. It is controlled by the network permission.</string>
+    <string name="adb_pairing_tutorial_content_network_limation_not_foreground">Some systems (such as MIUI) disallow apps to access the network when they are not visible, even if the app uses foreground service as standard. Please disable battery optimization features for ReShizuku on such systems.</string>
 
     <!-- Home - Root -->
     <string name="home_root_title"><![CDATA[Start (for rooted devices)]]></string>
-    <string name="home_root_description"><![CDATA[In addition, Shizuku can be started automatically on boot. If not, please check if your system or third-party tools have restricted Shizuku.<br>You can refer to %s.]]></string>
-    <string name="home_root_description_sui"><![CDATA[If you are using Magisk, you can try %1$s. For root users, it will eventually replace Shizuku. Note, existing applications needs to change a little to use %2$s.]]></string>
+    <string name="home_root_description"><![CDATA[In addition, ReShizuku can be started automatically on boot. If not, please check if your system or third-party tools have restricted ReShizuku.<br>You can refer to %s.]]></string>
+    <string name="home_root_description_sui"><![CDATA[If you are using Magisk, you can try %1$s. For root users, it will eventually replace ReShizuku. Note, existing applications needs to change a little to use %2$s.]]></string>
     <string name="home_root_button_start">Start</string>
     <string name="home_root_button_restart">Restart</string>
 
@@ -71,33 +71,33 @@
         <item quantity="other"><![CDATA[Authorized %d applications]]></item>
     </plurals>
     <string name="home_app_management_view_authorized_apps"><![CDATA[Tap to manage authorized apps]]></string>
-    <string name="home_app_management_empty">Apps that has requested or declared Shizuku will show here.</string>
+    <string name="home_app_management_empty">Apps that has requested or declared ReShizuku will show here.</string>
 
     <!-- Home - Learn more -->
-    <string name="home_learn_more_title">Learn Shizuku</string>
-    <string name="home_learn_more_description">Learn how to develop with Shizuku</string>
+    <string name="home_learn_more_title">Learn ReShizuku</string>
+    <string name="home_learn_more_description">Learn how to develop with ReShizuku</string>
 
     <!-- Home - Adb permissions limited -->
     <string name="home_adb_is_limited_title">You need to take an extra step</string>
-    <string name="home_adb_is_limited_description">Your device manufacturer has restricted adb permissions and apps using Shizuku will not work properly.\n\nUsually, this limitation can be lifted by adjusting some options in \"Developer options\". Please read the help for details on how to do this.\n\nYou may need to restart Shizuku for the operation to take effect.</string>
+    <string name="home_adb_is_limited_description">Your device manufacturer has restricted adb permissions and apps using ReShizuku will not work properly.\n\nUsually, this limitation can be lifted by adjusting some options in \"Developer options\". Please read the help for details on how to do this.\n\nYou may need to restart ReShizuku for the operation to take effect.</string>
 
     <!-- Application management -->
     <string name="app_management_dialog_adb_is_limited_title">The permission of adb is limited</string>
     <string name="app_management_dialog_adb_is_limited_message"><![CDATA[It\'s highly possible that your device manufacturer limits the permission of adb.<p>There may be a solution for your system in <b><a href=\"%1$s\">this document</a></b>.]]></string>
-    <string name="app_management_item_summary_requires_root">* requires Shizuku runs with root</string>
+    <string name="app_management_item_summary_requires_root">* requires ReShizuku runs with root</string>
 
     <!-- Terminal -->
-    <string name="home_terminal_title">Use Shizuku in terminal apps</string>
-    <string name="home_terminal_description">Run commands through Shizuku in terminal apps you like</string>
+    <string name="home_terminal_title">Use ReShizuku in terminal apps</string>
+    <string name="home_terminal_description">Run commands through ReShizuku in terminal apps you like</string>
     <string name="terminal_tutorial_1">First, Export files to any where you want. You will find two files, %1$s and %2$s.</string>
-    <string name="terminal_tutorial_1_description">If there are files with the same name in the selected folder, they will be deleted.\n\nThe export function uses SAF (Storage Access Framework). It\'s reported that MIUI breaks the functions of SAF. If you are using MIUI, you may have to extract the file from Shizuku\'s apk or download from GitHub.</string>
+    <string name="terminal_tutorial_1_description">If there are files with the same name in the selected folder, they will be deleted.\n\nThe export function uses SAF (Storage Access Framework). It\'s reported that MIUI breaks the functions of SAF. If you are using MIUI, you may have to extract the file from ReShizuku\'s apk or download from GitHub.</string>
     <string name="terminal_export_files">Export files</string>
     <string name="terminal_tutorial_2">Then, use any text editor to open and edit %1$s.</string>
-    <string name="terminal_tutorial_2_description">For example, if you want to use Shizuku in %1$s, you should replace %2$s with %3$s (%4$s is the package name of %1$s).</string>
-    <string name="terminal_tutorial_3">Finally, move the files to somewhere where your terminal app can access, you will be able to use %1$s to run commands through Shizuku.</string>
+    <string name="terminal_tutorial_2_description">For example, if you want to use ReShizuku in %1$s, you should replace %2$s with %3$s (%4$s is the package name of %1$s).</string>
+    <string name="terminal_tutorial_3">Finally, move the files to somewhere where your terminal app can access, you will be able to use %1$s to run commands through ReShizuku.</string>
     <string name="terminal_tutorial_3_description">Some tips: grant execute permission to %1$s and add it to %2$s, you will able to use %1$s directly.</string>
     <string name="rish_description"><![CDATA[
-With %1$s, in any terminal app, you can connect to and interact with the shell runs by Shizuku.
+With %1$s, in any terminal app, you can connect to and interact with the shell runs by ReShizuku.
 <p>About the detailed usage %1$s, tap to view the document.
     ]]></string>
 
@@ -112,7 +112,7 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="settings_translation">Participate in translation</string>
     <string name="settings_translation_summary">Help us translate %s into your language</string>
     <string name="settings_start_on_boot">Start on boot (root)</string>
-    <string name="settings_start_on_boot_summary">For rooted devices, Shizuku is able to start automatically on boot</string>
+    <string name="settings_start_on_boot_summary">For rooted devices, ReShizuku is able to start automatically on boot</string>
     <string name="settings_use_system_color">Use system theme color</string>
 
     <!-- About -->
@@ -120,13 +120,13 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="about_view_source_code"><![CDATA[View source code at %s]]></string>
 
     <!-- Stop -->
-    <string name="action_stop">Stop Shizuku</string>
-    <string name="dialog_stop_message">Shizuku service will be stopped.</string>
+    <string name="action_stop">Stop ReShizuku</string>
+    <string name="dialog_stop_message">ReShizuku service will be stopped.</string>
 
     <!-- Notification -->
     <string name="notification_channel_service_status">Service start status</string>
-    <string name="notification_service_starting">Shizuku service is starting…</string>
-    <string name="notification_service_start_failed">Start Shizuku service failed.</string>
+    <string name="notification_service_starting">ReShizuku service is starting…</string>
+    <string name="notification_service_start_failed">Start ReShizuku service failed.</string>
     <string name="notification_service_start_no_root">Failed to request root permission.</string>
     <string name="notification_working">Working…</string>
     <string name="notification_channel_adb_pairing">Wireless debugging pairing</string>
@@ -136,15 +136,15 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="notification_adb_pairing_stop_searching">Stop searching</string>
     <string name="notification_adb_pairing_working_title">Pairing in progress</string>
     <string name="notification_adb_pairing_succeed_title">Pairing successful</string>
-    <string name="notification_adb_pairing_succeed_text">You can start Shizuku service now.</string>
+    <string name="notification_adb_pairing_succeed_text">You can start ReShizuku service now.</string>
     <string name="notification_adb_pairing_failed_title">Pairing failed</string>
     <string name="notification_adb_pairing_retry">Retry</string>
 
     <!-- Permission related, appears in system permission UI -->
-    <string name="permission_group_label" translatable="false">Shizuku</string>
+    <string name="permission_group_label" translatable="false">ReShizuku</string>
     <string name="permission_group_description" translatable="false">@string/permission_label</string>
-    <string name="permission_label">access Shizuku</string>
-    <string name="permission_description">Allow the app to use Shizuku.</string>
+    <string name="permission_label">access ReShizuku</string>
+    <string name="permission_description">Allow the app to use ReShizuku.</string>
     <string name="permission_warning_template"><![CDATA[Allow <b>%1$s</b> to %2$s?]]></string>
     <string name="permission_request_user_suffix">(%1$s, user %2$d)</string>
     <string name="grant_dialog_button_allow_always">Allow all the time</string>
@@ -161,40 +161,40 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="toast_copied_to_clipboard_with_text"><![CDATA[<b>%s</b> has been copied to clipboard.]]></string>
 
     <!-- Messages for legacy -->
-    <string name="dialog_legacy_not_support_title">%1$s does not support modern Shizuku</string>
-    <string name="dialog_legacy_not_support_message"><![CDATA[Legacy Shizuku has been deprecated since March 2019. Also, legacy Shizuku does not work on newer Android systems.<p>Please ask the developer of <b>%1$s</b> to update.]]></string>
-    <string name="dialog_requesting_legacy_title">%1$s is requesting legacy Shizuku</string>
-    <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern Shizuku support, but it\'s requesting legacy Shizuku. This could because Shizuku is not running, please check in Shizuku app.<p>Legacy Shizuku has been deprecated since March 2019.]]></string>
-    <string name="dialog_requesting_legacy_button_open_shizuku">Open Shizuku</string>
+    <string name="dialog_legacy_not_support_title">%1$s does not support modern ReShizuku</string>
+    <string name="dialog_legacy_not_support_message"><![CDATA[Legacy ReShizuku has been deprecated since March 2019. Also, legacy ReShizuku does not work on newer Android systems.<p>Please ask the developer of <b>%1$s</b> to update.]]></string>
+    <string name="dialog_requesting_legacy_title">%1$s is requesting legacy ReShizuku</string>
+    <string name="dialog_requesting_legacy_message"><![CDATA[<b>%1$s</b> has modern ReShizuku support, but it\'s requesting legacy ReShizuku. This could because ReShizuku is not running, please check in ReShizuku app.<p>Legacy ReShizuku has been deprecated since March 2019.]]></string>
+    <string name="dialog_requesting_legacy_button_open_shizuku">Open ReShizuku</string>
 
     <!-- Auto start & auto resume (wireless debugging), watchdog -->
     <string name="settings_auto_resume">Auto start &amp; resume (wireless debugging)</string>
-    <string name="settings_auto_resume_summary">Start Shizuku automatically on boot and restart it when Wi-Fi returns or the service dies, by re-enabling Wireless debugging. Off by default. Requires a previous Wireless debugging pairing and WRITE_SECURE_SETTINGS. Stopping the service manually pauses this until you start it again.</string>
+    <string name="settings_auto_resume_summary">Start ReShizuku automatically on boot and restart it when Wi-Fi returns or the service dies, by re-enabling Wireless debugging. Off by default. Requires a previous Wireless debugging pairing and WRITE_SECURE_SETTINGS. Stopping the service manually pauses this until you start it again.</string>
     <string name="settings_watchdog">Auto restart service (watchdog)</string>
-    <string name="settings_watchdog_summary">Try to restart Shizuku silently when it stops unexpectedly, for example after wireless debugging drops. Off by default and no notification is shown. Only applies when Shizuku is started with wireless debugging. Stopping the service manually pauses this until you start it again.</string>
+    <string name="settings_watchdog_summary">Try to restart ReShizuku silently when it stops unexpectedly, for example after wireless debugging drops. Off by default and no notification is shown. Only applies when ReShizuku is started with wireless debugging. Stopping the service manually pauses this until you start it again.</string>
     <string name="auto_resume_permission_required_title">Permission required</string>
     <string name="auto_resume_permission_required_message">Auto start &amp; resume needs WRITE_SECURE_SETTINGS. Grant it with:\n\npm grant moe.remixqq.shizuku android.permission.WRITE_SECURE_SETTINGS</string>
     <string name="auto_resume_pair_required_title">Pair wireless debugging first</string>
-    <string name="auto_resume_pair_required_message">Start Shizuku once using Wireless debugging so its ADB pairing key is stored, then turn on auto start &amp; resume.</string>
+    <string name="auto_resume_pair_required_message">Start ReShizuku once using Wireless debugging so its ADB pairing key is stored, then turn on auto start &amp; resume.</string>
     <string name="auto_resume_unsupported_title">Not supported</string>
     <string name="auto_resume_unsupported_message">Auto start &amp; resume requires Android 11 or newer.</string>
     <string name="auto_resume_blocks_boot_toggle_title">Auto start &amp; resume is on</string>
     <string name="auto_resume_blocks_boot_toggle_message">The boot receiver stays enabled while auto start &amp; resume is on. Turn off auto start &amp; resume first.</string>
     <string name="notification_channel_auto_resume">Auto start &amp; resume</string>
-    <string name="notification_channel_auto_resume_description">Shizuku wireless debugging auto start &amp; resume status</string>
-    <string name="notification_auto_resume_title">Shizuku auto-resume</string>
-    <string name="notification_auto_resume_active">On · Shizuku is running</string>
-    <string name="notification_auto_resume_restarting">Restarting Shizuku over wireless debugging…</string>
+    <string name="notification_channel_auto_resume_description">ReShizuku wireless debugging auto start &amp; resume status</string>
+    <string name="notification_auto_resume_title">ReShizuku auto-resume</string>
+    <string name="notification_auto_resume_active">On · ReShizuku is running</string>
+    <string name="notification_auto_resume_restarting">Restarting ReShizuku over wireless debugging…</string>
     <string name="notification_auto_resume_waiting_wifi">On · waiting for Wi-Fi</string>
-    <string name="notification_auto_resume_retry">On · waiting to retry Shizuku restart</string>
+    <string name="notification_auto_resume_retry">On · waiting to retry ReShizuku restart</string>
     <string name="notification_auto_resume_permission">On · WRITE_SECURE_SETTINGS is missing</string>
     <string name="notification_auto_resume_pair">On · start with Wireless debugging once to pair</string>
-    <string name="notification_auto_resume_user_stopped">Paused · Shizuku was stopped manually</string>
+    <string name="notification_auto_resume_user_stopped">Paused · ReShizuku was stopped manually</string>
     <string name="notification_auto_resume_turn_off">Turn off</string>
 
     <!-- Home - Autostart restrictions -->
     <string name="home_autostart_extra_steps_title">Make autostart reliable</string>
-    <string name="home_autostart_extra_steps_description">Some devices block Shizuku from starting automatically after reboot or wake-up. Allow it to run in the background. On Xiaomi/MIUI devices, also enable Autostart for Shizuku in MIUI Security.</string>
+    <string name="home_autostart_extra_steps_description">Some devices block ReShizuku from starting automatically after reboot or wake-up. Allow it to run in the background. On Xiaomi/MIUI devices, also enable Autostart for ReShizuku in MIUI Security.</string>
     <string name="home_autostart_button_battery">Allow background activity</string>
     <string name="home_autostart_button_miui">Open MIUI autostart settings</string>
     <string name="home_autostart_button_dismiss">Don\'t show again</string>

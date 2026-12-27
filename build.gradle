@@ -25,10 +25,14 @@ subprojects {
 }
 
 apply from: 'api/manifest.gradle'
-def gitCommitId = 'git rev-parse --short HEAD'.execute([], project.rootDir).text.trim()
-def gitCommitCount = Integer.parseInt('git rev-list --count HEAD'.execute([], project.rootDir).text.trim())
-def baseVersionName = "${api_version_major}.6.0"
+
+// ReShizuku app version. Independent from api_version_* above, which is the
+// Shizuku API protocol version used for client compatibility.
+// Bump this single line for a release; versionCode is derived from it.
+def appVersionName = '14.0.0'
+def versionParts = appVersionName.tokenize('.').collect { it.toInteger() }
+
 ext {
-    versionCode = gitCommitCount
-    versionName = "${baseVersionName}.r${gitCommitCount}.${gitCommitId}"
+    versionName = appVersionName
+    versionCode = versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
 }

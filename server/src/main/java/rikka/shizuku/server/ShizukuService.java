@@ -313,13 +313,17 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId);
         UserInfo userInfo = UserManagerCompat.getUserInfo(userId);
-        boolean isWorkProfileUser = userInfo != null && (BuildUtils.atLeast30() ?
-                "android.os.usertype.profile.MANAGED".equals(userInfo.userType) :
-                (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0);
-        if (pi == null && !isWorkProfileUser) {
-            LOGGER.w("Manager not found in non work profile user %d. Revoke permission", userId);
-            clientRecord.dispatchRequestPermissionResult(requestCode, false);
-            return;
+        int launchUserId = userId;
+        if (pi == null) {
+            // The manager is not installed in the requesting user. This is normal for cloned
+            // profiles and the private space. Show the dialog in a user that has the manager,
+            // the grant itself is always applied to the requesting uid's user.
+            launchUserId = findManagerUserId(userId);
+            if (launchUserId < 0) {
+                LOGGER.w("Manager not found for user %d and no other user has it. Revoke permission", userId);
+                clientRecord.dispatchRequestPermissionResult(requestCode, false);
+                return;
+            }
         }
 
         Intent intent = new Intent(ServerConstants.REQUEST_PERMISSION_ACTION)
@@ -328,8 +332,20 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                 .putExtra("uid", callingUid)
                 .putExtra("pid", callingPid)
                 .putExtra("requestCode", requestCode)
-                .putExtra("applicationInfo", ai);
-        ActivityManagerApis.startActivityNoThrow(intent, null, (pi == null && isWorkProfileUser) ? 0 : userId);
+                .putExtra("applicationInfo", ai)
+                .putExtra("userId", userId)
+                .putExtra("userName", userInfo != null ? userInfo.name : null);
+        ActivityManagerApis.startActivityNoThrow(intent, null, launchUserId);
+    }
+
+    private static int findManagerUserId(int excludeUserId) {
+        for (int userId : getUserIds()) {
+            if (userId == excludeUserId) continue;
+            if (PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId) != null) {
+                return userId;
+            }
+        }
+        return -1;
     }
 
     @Override

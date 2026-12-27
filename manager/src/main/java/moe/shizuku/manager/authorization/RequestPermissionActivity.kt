@@ -14,6 +14,7 @@ import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.databinding.ConfirmationDialogBinding
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.utils.Logger.LOGGER
+import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.core.res.resolveColor
 import rikka.html.text.HtmlCompat
 import rikka.shizuku.Shizuku
@@ -111,6 +112,17 @@ class RequestPermissionActivity : AppActivity() {
             ai.packageName
         }
 
+        // Requests from cloned profiles / work profiles / the private space are shown in the
+        // manager of another user. Name the user they actually come from.
+        val requestUserId = intent.getIntExtra("userId", UserHandleCompat.myUserId())
+        val requestUserName = intent.getStringExtra("userName")
+        val labelWithUser = if (requestUserId != UserHandleCompat.myUserId()) {
+            "$label " + getString(R.string.permission_request_user_suffix,
+                    requestUserName ?: requestUserId.toString(), requestUserId)
+        } else {
+            label
+        }
+
         val binding = ConfirmationDialogBinding.inflate(layoutInflater).apply {
             button1.setOnClickListener {
                 setResult(uid, pid, requestCode, allowed = true, onetime = false)
@@ -121,7 +133,7 @@ class RequestPermissionActivity : AppActivity() {
                 dialog.dismiss()
             }
             title.text = HtmlCompat.fromHtml(getString(R.string.permission_warning_template,
-                    label, getString(R.string.permission_group_description)))
+                    labelWithUser, getString(R.string.permission_group_description)))
         }
 
         dialog = MaterialAlertDialogBuilder(this)

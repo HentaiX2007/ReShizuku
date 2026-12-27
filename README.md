@@ -1,4 +1,20 @@
-# Shizuku
+# ReShizuku
+
+> Fork of [Shizuku](https://github.com/RikkaApps/Shizuku) by Rikka, with Android 17 (API 37) support and extra features.
+> Original README retained below. Upstream: <https://github.com/RikkaApps/Shizuku>
+
+## 这个 fork 做了什么（ReShizuku）
+
+* 应用名 **ReShizuku**，包名 `moe.remixqq.shizuku`（协议常量 `moe.shizuku.manager.permission.API_V23` 等保持不变，客户端应用无需任何修改即可申请授权）
+* **Android 17 (API 37) 适配**：修复"已授权 0 个应用"/应用列表加载失败（`IPackageManager.getInstalledPackages` 返回类型改为 `PackageInfoList`）、多用户枚举失败（`IUserManager.getUsers` 签名变化）、无线调试设置写入在 Android 17 崩溃（需 `MANAGE_DEBUGGING`）等问题
+* 授权状态保留：`shizuku.json` 中已有的授权决定不再被 runtime 权限同步覆盖；请求方进程提前退出也保存授权结果
+* 其余功能与修复见提交记录
+
+构建：`git clone` 后运行 `gradlew :manager:assembleDebug`（需要 Android SDK Platform 37.0、build-tools 36、NDK 29、CMake 3.31）。
+
+---
+
+# Shizuku (upstream)
 
 ## Background
 

@@ -88,6 +88,32 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     private final ShizukuClientManager clientManager;
     private final ShizukuConfigManager configManager;
     private final int managerAppId;
+    private final String managerSourceDir;
+
+    private final Runnable managerCheck = new Runnable() {
+        @Override
+        public void run() {
+            ApplicationInfo current = getManagerApplicationInfo();
+            if (current == null) {
+                LOGGER.w("manager app is uninstalled in user 0, exiting...");
+                System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+                return;
+            }
+
+            if (!Objects.equals(managerSourceDir, current.sourceDir)) {
+                // The manager APK was updated/reinstalled. This process is still running code
+                // loaded from the old APK and the old APK directory may not be deleted while
+                // this process holds it, so ApkChangedObservers does not always fire. Exit so
+                // the next start loads the new version.
+                LOGGER.i("manager app changed (%s -> %s), exiting to load the new version...",
+                        managerSourceDir, current.sourceDir);
+                System.exit(0);
+                return;
+            }
+
+            mainHandler.postDelayed(this, 5000);
+        }
+    };
 
     public ShizukuService() {
         super();
@@ -108,6 +134,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         assert ai != null;
         managerAppId = ai.uid;
+        managerSourceDir = ai.sourceDir;
 
         configManager = getConfigManager();
         clientManager = getClientManager();
@@ -116,6 +143,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             if (getManagerApplicationInfo() == null) {
                 LOGGER.w("manager app is uninstalled in user 0, exiting...");
                 System.exit(ServerConstants.MANAGER_APP_NOT_FOUND);
+            } else {
+                // The manager APK was replaced (update/downgrade). This server was loaded from
+                // the old APK; keep running it would keep the old code and report the old version
+                // until the user happens to restart it. Exit so the next start loads the new code.
+                LOGGER.i("manager app changed, exiting to load the new version...");
+                System.exit(0);
             }
         });
 
@@ -125,6 +158,7 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             sendBinderToClient();
             sendBinderToManager();
         });
+        mainHandler.postDelayed(managerCheck, 5000);
     }
 
     @Override
@@ -261,9 +295,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
 
         PackageInfo pi = PackageManagerApis.getPackageInfoNoThrow(MANAGER_APPLICATION_ID, 0, userId);
         UserInfo userInfo = UserManagerCompat.getUserInfo(userId);
-        boolean isWorkProfileUser = BuildUtils.atLeast30() ?
+        boolean isWorkProfileUser = userInfo != null && (BuildUtils.atLeast30() ?
                 "android.os.usertype.profile.MANAGED".equals(userInfo.userType) :
-                (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0;
+                (userInfo.flags & UserInfo.FLAG_MANAGED_PROFILE) != 0);
         if (pi == null && !isWorkProfileUser) {
             LOGGER.w("Manager not found in non work profile user %d. Revoke permission", userId);
             clientRecord.dispatchRequestPermissionResult(requestCode, false);

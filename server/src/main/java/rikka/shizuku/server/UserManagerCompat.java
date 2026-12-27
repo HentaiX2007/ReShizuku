@@ -4,6 +4,7 @@ import android.content.pm.UserInfo;
 import android.os.IBinder;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -103,7 +104,7 @@ public final class UserManagerCompat {
         return result;
     }
 
-    @NonNull
+    @Nullable
     public static UserInfo getUserInfo(int userId) {
         try {
             IBinder service = getServiceBinder("user");
@@ -122,7 +123,7 @@ public final class UserManagerCompat {
         try {
             return UserManagerApis.getUserInfo(userId);
         } catch (Throwable ignored) {
-            return new UserInfo(userId, "Unknown", 0);
+            return null;
         }
     }
 

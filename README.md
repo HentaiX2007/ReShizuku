@@ -1,101 +1,112 @@
 # ReShizuku
 
-> Fork of [Shizuku](https://github.com/RikkaApps/Shizuku) by Rikka, with Android 17 (API 37) support and extra features.
-> Original README retained below. Upstream: <https://github.com/RikkaApps/Shizuku>
+Shizuku 的社区分支：完整适配 **Android 17（API 37）**，并加入自动启动恢复、分屏无线配对、多用户/分身支持。
 
-## 这个 fork 做了什么（ReShizuku）
+基于 [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)（by Rikka，Apache 2.0）。
 
-* 应用名 **ReShizuku**，包名 `moe.remixqq.shizuku`（协议常量 `moe.shizuku.manager.permission.API_V23` 等保持不变，客户端应用无需任何修改即可申请授权）
-* **Android 17 (API 37) 适配**：修复"已授权 0 个应用"/应用列表加载失败（`IPackageManager.getInstalledPackages` 返回类型改为 `PackageInfoList`）、多用户枚举失败（`IUserManager.getUsers` 签名变化）、无线调试设置写入在 Android 17 崩溃（需 `MANAGE_DEBUGGING`）等问题
-* 授权状态保留：`shizuku.json` 中已有的授权决定不再被 runtime 权限同步覆盖；请求方进程提前退出也保存授权结果
-* 其余功能与修复见提交记录
-
-构建：`git clone` 后运行 `gradlew :manager:assembleDebug`（需要 Android SDK Platform 37.0、build-tools 36、NDK 29、CMake 3.31）。
+[![Latest Release](https://img.shields.io/github/v/release/HentaiX2007/ReShizuku)](https://github.com/HentaiX2007/ReShizuku/releases)
 
 ---
 
-# Shizuku (upstream)
+## 下载
 
-## Background
+**<https://github.com/HentaiX2007/ReShizuku/releases>**
 
-When developing apps that requires root, the most common method is to run some commands in the su shell. For example, there is an app that uses the `pm enable/disable` command to enable/disable components.
+- 需要 Android 7.0（API 24）及以上，Android 17 完整适配
+- 包名 `moe.remixqq.shizuku`，应用名 **ReShizuku**
+- ⚠ 与官方签名的 Shizuku **不能共存**：两者声明同名权限，同时安装会失败
 
-This method has very big disadvantages:
+## 它是什么
 
-1. **Extremely slow** (Multiple process creation)
-2. Needs to process texts (**Super unreliable**)
-3. The possibility is limited to available commands
-4. Even if ADB has sufficient permissions, the app requires root privileges to run
+Shizuku 让应用以 root 或 shell（ADB）权限调用系统 API：由一个以 root/ADB 运行的轻量服务端代理
+系统 API 调用，客户端应用拿到服务端 binder 后即可使用高权限接口，几乎等同于直接调用系统 API。
+详细原理见[上游文档](https://github.com/RikkaApps/Shizuku#how-does-shizuku-work)。
 
-Shizuku uses a completely different way. See detailed description below.
+ReShizuku 沿用同一套协议，**第三方客户端应用无需任何修改**。
 
-## User guide & Download
+## 本次分支的主要更新
 
-<https://shizuku.rikka.app/>
+### Android 17（API 37）适配
 
-## How does Shizuku work?
+- 修复「已授权 0 个应用」/ 应用列表无法加载
+  （`IPackageManager.getInstalledPackages` 返回类型由 `ParceledListSlice` 变为 `PackageInfoList`）
+- 修复启动时客户端收不到 binder、多用户枚举失败（`IUserManager.getUsers` 签名变更）
+- 无线调试开关在 Android 17 上不再崩溃（`MANAGE_DEBUGGING` 权限限制，自动降级为手动引导）
+- 授权状态修复：`shizuku.json` 已有授权不被覆盖、请求方进程退出也保存授权结果、
+  新装应用不消失、授权计数实时刷新
+- 管理器 APK 更新后服务端自动重载新代码
 
-First, we need to talk about how app use system APIs. For example, if the app wants to get installed apps, we all know we should use `PackageManager#getInstalledPackages()`. This is actually an interprocess communication (IPC) process of the app process and system server process, just the Android framework did the inner works for us.
+### 新功能（默认关闭，在设置页开启）
 
-Android uses `binder` to do this type of IPC. `Binder` allows the server-side to learn the uid and pid of the client-side, so that the system server can check if the app has the permission to do the operation.
+| 功能 | 说明 |
+| --- | --- |
+| 自启动 / 自动恢复 | 开机通过无线调试自启；Wi-Fi 恢复或服务意外退出后自动重拉；可选看门狗静默守护。手动停止服务后绝不自动拉起 |
+| 分屏无线 ADB 配对 | 内置数字键盘输入配对码，设置页在旁边打开（Android 12L+） |
+| 多用户 / 分身 | 支持从非主用户启动使用；分身、私密空间中的应用也可请求授权，弹窗标注来源用户 |
 
-Usually, if there is a "manager" (e.g., `PackageManager`) for apps to use, there should be a "service" (e.g., `PackageManagerService`) in the system server process. We can simply think if the app holds the `binder` of the "service", it can communicate with the "service". The app process will receive binders of system services on start.
+## 使用
 
-Shizuku guides users to run a process, Shizuku server, with root or ADB first. When the app starts, the `binder` to Shizuku server will also be sent to the app.
+1. 安装 APK，打开后选择启动方式：
+   - **Root**：设备已 root 时直接启动；
+   - **无线调试**：Android 11+ 可在设备本地完成配对并启动（无需电脑）；
+   - **ADB**：在电脑上执行首页「使用 ADB 启动」卡片里**一键复制的命令**
+     （形如 `adb shell /data/app/…/lib/arm64/libshizuku.so`，具体路径随安装变化，以复制到的为准）。
+2. 服务运行后，首页可管理**已授权的应用**，终端可使用 `rish`。
+3. 文档站点：<https://shizuku.remixqq.moe>（建设中，App 内帮助链接已指向此处）
 
-The most important feature Shizuku provides is something like be a middle man to receive requests from the app, sent them to the system server, and send back the results. You can see the `transactRemote` method in `rikka.shizuku.server.ShizukuService` class, and `moe.shizuku.api.ShizukuBinderWrapper` class for the detail.
+## 兼容性说明
 
-So, we reached our goal, to use system APIs with higher permission. And to the app, it is almost identical to the use of system APIs directly.
+- 权限名 `moe.shizuku.manager.permission.API_V23`、binder 协议等常量与上游一致，
+  **所有使用 Shizuku API 的客户端应用无需改动**；
+- 服务端配置存放在 `/data/user_de/0/com.android.shell/shizuku.json`，与管理器包名无关，授权记录不会因换包名丢失；
+- 客户端开发文档见 [RikkaApps/Shizuku-API](https://github.com/RikkaApps/Shizuku-API)（源码已内置于本仓库 `api/`）。
 
-## Developer guide
+## 从源码构建
 
-### API & sample
+环境要求：
 
-https://github.com/RikkaApps/Shizuku-API
+- JDK 21
+- Android SDK Platform **37.0**（`platforms;android-37.0`）、build-tools 36、NDK 29、CMake 3.31
+- Gradle 8.14 / AGP 8.10.1（wrapper 自带）
 
-### Migrating from pre-v11
+```bash
+git clone https://github.com/HentaiX2007/ReShizuku.git
+cd ReShizuku
+./gradlew :manager:assembleRelease   # 产物在 out/apk/reshizuku-v<版本>-release.apk
+```
 
-> Existing applications still works, of course.
+注意：
 
-https://github.com/RikkaApps/Shizuku-API#migration-guide-for-existing-applications-use-shizuku-pre-v11
+- `api/` 目录已内置于仓库，**无需** `git submodule update`；
+- Windows 下项目路径含中文时 AGP/AIDL 会报错。`android.overridePathCheck=true` 已内置，
+  但仍建议在纯 ASCII 路径构建（例如用目录联接 `mklink /J C:\build\reshizuku <项目路径>`）；
+- 发布签名：在项目根目录创建 `signing.properties`（`KEYSTORE_FILE` 等），否则使用 debug 签名。
 
-### Attention
+## 许可与致谢
 
-1. ADB permissions are limited
+代码基于 **Apache 2.0** 许可（见 [LICENSE](LICENSE)），版权归上游 Shizuku 及其贡献者所有。
 
-   ADB has limited permissions and different on various system versions. You can see permissions granted to ADB [here](https://github.com/aosp-mirror/platform_frameworks_base/blob/master/packages/Shell/AndroidManifest.xml).
+按上游许可的附加条款：
 
-   Before calling the API, you can use `ShizukuService#getUid` to check if Shizuku is running user ADB, or use `ShizukuService#checkPermission` to check if the server has sufficient permissions.
+* 禁止使用 `manager/src/main/res/mipmap*/ic_launcher*.png` 图标文件（除非用于展示 Shizuku 本身）；
+* 禁止以 `Shizuku` 作为应用名、禁止使用 `moe.shizuku.privileged.api` 作为 application id、
+  禁止声明 `moe.shizuku.manager.permission.*` 权限。
 
-2. Hidden API limitation from Android 9
+（后一条针对第三方应用的仿冒行为；本 fork 作为管理器必须声明 `API_V23` 权限以维持客户端兼容，
+  应用名、图标、包名均已更换为 ReShizuku / `moe.remixqq.shizuku`。）
 
-   As of Android 9, the usage of the hidden APIs is limited for normal apps. Please use other methods (such as <https://github.com/LSPosed/AndroidHiddenApiBypass>).
+特别感谢：
 
-3. Android 8.0 & ADB
+- [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) — 上游项目与 Rikka
+- [RikkaApps/Shizuku-API](https://github.com/RikkaApps/Shizuku-API) — 客户端 API 与 `rish`
+- 所有被采纳 PR 的贡献者：[#2717](https://github.com/RikkaApps/Shizuku/pull/2717)、
+  [#2797](https://github.com/RikkaApps/Shizuku/pull/2797)、[#2562](https://github.com/RikkaApps/Shizuku/pull/2562)、
+  [#2880](https://github.com/RikkaApps/Shizuku/pull/2880)、[#2882](https://github.com/RikkaApps/Shizuku/pull/2882)、
+  [#2883](https://github.com/RikkaApps/Shizuku/pull/2883)、[#2673](https://github.com/RikkaApps/Shizuku/pull/2673)、
+  [#2872](https://github.com/RikkaApps/Shizuku/pull/2872)、[#1945](https://github.com/RikkaApps/Shizuku/pull/1945)、
+  [#2853](https://github.com/RikkaApps/Shizuku/pull/2853)、[#2689](https://github.com/RikkaApps/Shizuku/pull/2689)、
+  [#2726](https://github.com/RikkaApps/Shizuku/pull/2726)、[#2630](https://github.com/RikkaApps/Shizuku/pull/2630) 等
 
-   At present, the way Shizuku service gets the app process is to combine `IActivityManager#registerProcessObserver` and `IActivityManager#registerUidObserver` (26+) to ensure that the app process will be sent when the app starts. However, on API 26, ADB lacks permissions to use `registerUidObserver`, so if you need to use Shizuku in a process that might not be started by an Activity, it is recommended to trigger the send binder by starting a transparent activity.
+## 反馈
 
-4. Direct use of `transactRemote` requires attention
-
-   * The API may be different under different Android versions, please be sure to check it carefully. Also, the `android.app.IActivityManager` has the aidl form in API 26 and later, and `android.app.IActivityManager$Stub` exists only on API 26.
-
-   * `SystemServiceHelper.getTransactionCode` may not get the correct transaction code, such as `android.content.pm.IPackageManager$Stub.TRANSACTION_getInstalledPackages` does not exist on API 25 and there is `android.content.pm.IPackageManager$Stub.TRANSACTION_getInstalledPackages_47` (this situation has been dealt with, but it is not excluded that there may be other circumstances). This problem is not encountered with the `ShizukuBinderWrapper` method.
-
-## Developing Shizuku itself
-
-### Build
-
-- Clone with `git clone --recurse-submodules`
-- Run gradle task `:manager:assembleDebug` or `:manager:assembleRelease`
-
-The `:manager:assembleDebug` task generates a debuggable server. You can attach a debugger to `shizuku_server` to debug the server. Be aware that, in Android Studio, "Run/Debug configurations" - "Always install with package manager" should be checked, so that the server will use the latest code.
-
-## License
-
-All code files in this project are licensed under Apache 2.0
-
-Under Apache 2.0 section 6, specifically:
-
-* You are **FORBIDDEN** to use `manager/src/main/res/mipmap*/ic_launcher*.png` image files, unless for displaying Shizuku itself.
-
-* You are **FORBIDDEN** to use `Shizuku` as app name or use `moe.shizuku.privileged.api` as application id or declare `moe.shizuku.manager.permission.*` permission.
+- Issue：<https://github.com/HentaiX2007/ReShizuku/issues>

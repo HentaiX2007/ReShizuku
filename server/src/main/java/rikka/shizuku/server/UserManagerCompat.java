@@ -52,7 +52,7 @@ public final class UserManagerCompat {
 
     @NonNull
     public static List<UserInfo> getUsers(boolean excludePartial, boolean excludeDying, boolean excludePreCreated) {
-        return getUsers(getServiceBinder("user"), excludePartial, excludeDying, excludePreCreated);
+        return get(getServiceBinder("user"), excludePartial, excludeDying, excludePreCreated);
     }
 
     @NonNull

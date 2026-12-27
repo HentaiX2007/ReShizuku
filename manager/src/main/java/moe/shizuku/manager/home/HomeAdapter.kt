@@ -1,6 +1,7 @@
 package moe.shizuku.manager.home
 
 import android.os.Build
+import moe.shizuku.manager.adb.AutostartRestrictions
 import moe.shizuku.manager.application
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.utils.EnvironmentUtils

@@ -1,8 +1,4 @@
-plugins {
-    id 'java-library'
-}
+apply plugin: 'java-library'
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
+sourceCompatibility = "11"
+targetCompatibility = "11"

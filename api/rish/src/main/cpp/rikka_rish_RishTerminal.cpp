@@ -3,7 +3,6 @@
 #include <termios.h>
 #include <fcntl.h>
 #include <cstdlib>
-#include <atomic>
 #include <android/log.h>
 #include <pthread.h>
 #include "logging.h"
@@ -25,7 +24,7 @@ static int64_t getWindowSize(int fd) {
     return screen_size;
 }
 
-static jbyte RishTerminal_prepare(JNIEnv *, jclass) {
+static jbyte RishTerminal_prepare(JNIEnv *env, jclass clazz) {
     jbyte atty = 0;
     if (isatty(STDIN_FILENO)) atty |= ATTY_IN;
     if (isatty(STDOUT_FILENO)) atty |= ATTY_OUT;
@@ -45,7 +44,7 @@ static jbyte RishTerminal_prepare(JNIEnv *, jclass) {
 }
 
 static jint RishTerminal_start(
-        JNIEnv *, jclass, jbyte tty,
+        JNIEnv *env, jclass clazz, jbyte tty,
         jint stdin_pipe, jint stdout_pipe, jint stderr_pipe) {
 
     int tty_fd;
@@ -97,7 +96,7 @@ static jint RishTerminal_start(
         transfer_async(stderr_pipe, STDERR_FILENO/*, func*/);
     }
 
-    auto sigwinch_handler = [](int) {
+    auto sigwinch_handler = [](int sig) {
         if (pthread_mutex_unlock(&winch_mutex) != 0) {
             PLOGE("pthread_mutex_unlock");
         }
@@ -108,7 +107,7 @@ static jint RishTerminal_start(
     return tty_fd;
 }
 
-static jlong RishTerminal_waitForWindowSizeChange(JNIEnv *, jclass, jint fd) {
+static jlong RishTerminal_waitForWindowSizeChange(JNIEnv *env, jclass clazz, jint fd) {
     if (pthread_mutex_lock(&winch_mutex) != 0) {
         PLOGE("pthread_mutex_lock");
     }
@@ -116,7 +115,7 @@ static jlong RishTerminal_waitForWindowSizeChange(JNIEnv *, jclass, jint fd) {
     return (jlong) getWindowSize(fd);
 }
 
-static void RishTerminal_waitForProcessExit(JNIEnv *, jclass) {
+static void RishTerminal_waitForProcessExit(JNIEnv *env, jclass clazz) {
     if (pthread_mutex_lock(&mutex) != 0) {
         PLOGE("pthread_mutex_lock");
     }

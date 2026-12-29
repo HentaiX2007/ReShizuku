@@ -1,5 +1,7 @@
 # ReShizuku
 
+**简体中文** | [English](#english)
+
 Shizuku 的社区分支：完整适配 **Android 17（API 37）**，并加入自动启动恢复、分屏无线配对、多用户/分身支持。
 
 基于 [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)（by Rikka，Apache 2.0）。
@@ -135,3 +137,158 @@ cd ReShizuku
 ## 反馈
 
 - Issue：<https://github.com/HentaiX2007/ReShizuku/issues>
+
+---
+
+<a id="english"></a>
+
+# ReShizuku — English
+
+[[简体中文](#reshizuku)]
+
+Community fork of Shizuku: complete **Android 17 (API 37)** support, plus auto start & resume,
+split-screen wireless pairing, and multi-user / clone-profile support.
+
+Based on [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) by Rikka (Apache 2.0).
+
+[![Latest Release](https://img.shields.io/github/v/release/HentaiX2007/ReShizuku)](https://github.com/HentaiX2007/ReShizuku/releases)
+
+## Download
+
+**<https://github.com/HentaiX2007/ReShizuku/releases>**
+
+- Requires Android 7.0 (API 24) or newer; fully adapted to Android 17
+- Package id `moe.remixqq.shizuku`, app name **ReShizuku**
+- ⚠ Cannot be installed alongside official Shizuku: both declare the same permission, so installing both fails
+
+Per-release changelogs live in [Releases](https://github.com/HentaiX2007/ReShizuku/releases).
+
+## What it is
+
+ReShizuku (Shizuku) lets apps call Android system APIs with **root or shell (ADB) privileges**,
+instead of shelling out to `su` for every feature. For developers, using it feels almost identical
+to calling system APIs directly.
+
+## How it works
+
+### Why not a su shell
+
+When a feature needs root, the usual approach is running commands in a `su` shell
+(for example toggling components with `pm enable/disable`). The drawbacks are obvious:
+
+1. **Very slow** — every call spawns a new process;
+2. Command output has to be parsed as text, which is **extremely unreliable**;
+3. Capabilities are limited to what the command-line tools expose;
+4. Even when ADB privileges would be enough, the app still demands root.
+
+Shizuku solves this in a completely different way: **call system APIs directly**.
+
+### System APIs are Binder IPC
+
+Take `PackageManager#getInstalledPackages()`: it is not a local function, but an inter-process
+call (IPC) between the app process and **system_server**, carried over **Binder**.
+
+The key property of Binder is that **the server learns the caller's uid and pid** — exactly what
+system_server uses to check permissions. Every manager API has a backing system service
+(e.g. `PackageManager` ↔ `PackageManagerService`); an app only needs that service's binder to talk
+to it, and the system hands those binders out when the app process starts.
+
+### What Shizuku does: proxy calls with an elevated identity
+
+1. Start a persistent **Shizuku server** process with root or ADB (it runs as root / shell, so it
+   naturally has higher privileges);
+2. When an app starts, the server pushes its own **binder** to the app
+   (client side: [`rikka.shizuku.ShizukuProvider`](api/provider/src/main/java/rikka/shizuku/ShizukuProvider.java));
+3. The app **proxies** system-service calls through the Shizuku server: the server forwards them to
+   system_server as shell/root and returns the results;
+4. Binder reports the caller as shell/root, so higher-privilege checks pass.
+
+The core of the proxy is [`Service#transactRemote`](api/server-shared/src/main/java/rikka/shizuku/server/Service.java)
+(server-side forwarding) and [`ShizukuBinderWrapper`](api/api/src/main/java/rikka/shizuku/ShizukuBinderWrapper.java)
+(the client turns ordinary binder calls into `transactRemote` transparently).
+
+### Access control
+
+Who may use this capability is controlled centrally by the manager and the server: a client app
+declares `moe.shizuku.manager.permission.API_V23`, the manager grants it, and the server records
+(`shizuku.json`) and enforces it. Once authorized, the app uses privileged interfaces as if they were
+ordinary system APIs; the `UserService` mechanism additionally lets an app run its own code under
+the server's identity.
+
+ReShizuku keeps the same protocol, so **third-party client apps need no changes**.
+
+## Usage
+
+1. Install the APK and pick a start method:
+   - **Root** — start directly on a rooted device;
+   - **Wireless debugging** — Android 11+ can pair and start locally, no computer needed;
+   - **ADB** — run the **one-click copied command** from the "Start with ADB" card on the home screen
+     (it looks like `adb shell /data/app/…/lib/arm64/libshizuku.so`; the exact path varies per
+     install, use whatever was copied).
+2. Once the service runs, the home screen manages **authorized apps**, and the terminal provides `rish`.
+3. Documentation site: <https://shizuku.remixqq.moe> (under construction; in-app help links already
+   point here)
+
+## Compatibility notes
+
+- The permission name `moe.shizuku.manager.permission.API_V23` and the binder protocol constants are
+  identical to upstream, so **all client apps using the Shizuku API work unchanged**;
+- Server configuration lives in `/data/user_de/0/com.android.shell/shizuku.json`, independent of the
+  manager's package name — grants survive a package rename;
+- Client development docs: [RikkaApps/Shizuku-API](https://github.com/RikkaApps/Shizuku-API)
+  (vendored in this repo under `api/`).
+
+## Building from source
+
+Requirements:
+
+- JDK 21
+- Android SDK Platform **37.0** (`platforms;android-37.0`), build-tools 36, NDK 29, CMake 3.31
+- Gradle 8.14 / AGP 8.10.1 (wrapper included)
+
+```bash
+git clone https://github.com/HentaiX2007/ReShizuku.git
+cd ReShizuku
+./gradlew :manager:assembleRelease   # output: out/apk/reshizuku-v<version>-release.apk
+```
+
+Notes:
+
+- `api/` is vendored in this repository — **no** `git submodule update` needed;
+- On Windows, AGP/AIDL fail when the project path contains non-ASCII characters.
+  `android.overridePathCheck=true` is already set, but building from a plain ASCII path is still
+  recommended (for example a directory junction: `mklink /J C:\build\reshizuku <path>`);
+- Release signing: create `signing.properties` (`KEYSTORE_FILE` etc.) in the repo root, otherwise
+  the debug key is used.
+
+## License & attribution
+
+Code is under **Apache 2.0** (see [LICENSE](LICENSE)); copyright belongs to upstream Shizuku and
+its contributors.
+
+Additional terms from upstream's license:
+
+* You are forbidden to use the `manager/src/main/res/mipmap*/ic_launcher*.png` image files, except
+  for displaying Shizuku itself;
+* You are forbidden to use `Shizuku` as an app name, `moe.shizuku.privileged.api` as an application
+  id, or to declare `moe.shizuku.manager.permission.*` permissions.
+
+(The latter targets impersonation by third-party apps; this fork, as the manager, must declare
+`API_V23` to stay client-compatible — its name, icon and package id are all changed to
+ReShizuku / `moe.remixqq.shizuku`.)
+
+Special thanks:
+
+- [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku) — upstream project and Rikka
+- [RikkaApps/Shizuku-API](https://github.com/RikkaApps/Shizuku-API) — client API and `rish`
+- Authors of every adopted pull request: [#2717](https://github.com/RikkaApps/Shizuku/pull/2717),
+  [#2797](https://github.com/RikkaApps/Shizuku/pull/2797), [#2562](https://github.com/RikkaApps/Shizuku/pull/2562),
+  [#2880](https://github.com/RikkaApps/Shizuku/pull/2880), [#2882](https://github.com/RikkaApps/Shizuku/pull/2882),
+  [#2883](https://github.com/RikkaApps/Shizuku/pull/2883), [#2673](https://github.com/RikkaApps/Shizuku/pull/2673),
+  [#2872](https://github.com/RikkaApps/Shizuku/pull/2872), [#1945](https://github.com/RikkaApps/Shizuku/pull/1945),
+  [#2853](https://github.com/RikkaApps/Shizuku/pull/2853), [#2689](https://github.com/RikkaApps/Shizuku/pull/2689),
+  [#2726](https://github.com/RikkaApps/Shizuku/pull/2726), [#2630](https://github.com/RikkaApps/Shizuku/pull/2630)
+
+## Feedback
+
+- Issues: <https://github.com/HentaiX2007/ReShizuku/issues>

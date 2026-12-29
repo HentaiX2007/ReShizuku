@@ -58,7 +58,7 @@ object AutoResume {
         context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
     fun hasStoredAdbKey(): Boolean =
-        PreferenceAdbKeyStore(ShizukuSettings.getPreferences()).hasKey()
+        PreferenceAdbKeyStore(ShizukuSettings.getAdbKeyPreferences()).hasKey()
 
     fun canRun(context: Context): Boolean =
         isSupported() && hasPermission(context) && hasStoredAdbKey()

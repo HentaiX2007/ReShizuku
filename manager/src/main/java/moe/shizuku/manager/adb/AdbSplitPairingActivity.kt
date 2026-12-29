@@ -163,7 +163,7 @@ class AdbSplitPairingActivity : AppActivity() {
             val result = try {
                 withContext(Dispatchers.IO) {
                     val key = try {
-                        AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+                        AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getAdbKeyPreferences()), "shizuku")
                     } catch (e: Exception) {
                         throw AdbKeyException(e)
                     }

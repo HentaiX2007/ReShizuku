@@ -191,7 +191,7 @@ object AutoResumeEngine {
 
     private fun startShizuku(port: Int): Boolean {
         val key = try {
-            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "shizuku")
+            AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getAdbKeyPreferences()), "shizuku")
         } catch (t: Throwable) {
             Log.w(TAG, "Unable to load ADB key", t)
             return false

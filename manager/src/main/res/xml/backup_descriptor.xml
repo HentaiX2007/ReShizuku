@@ -3,4 +3,7 @@
     <include
         domain="sharedpref"
         path="settings.xml" />
+    <exclude
+        domain="sharedpref"
+        path="adb_key.xml" />
 </full-backup-content>

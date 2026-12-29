@@ -22,6 +22,9 @@ import static java.lang.annotation.RetentionPolicy.SOURCE;
 public class ShizukuSettings {
 
     public static final String NAME = "settings";
+    /** ADB pairing key lives in its own file so it is excluded from backups. */
+    public static final String ADB_KEY_NAME = "adb_key";
+    private static final String ADB_KEY_PREFERENCE_KEY = "adbkey";
     public static final String NIGHT_MODE = "night_mode";
     public static final String LANGUAGE = "language";
     public static final String KEEP_START_ON_BOOT = "start_on_boot";
@@ -30,9 +33,14 @@ public class ShizukuSettings {
     public static final String WATCHDOG_USER_STOPPED = "watchdog_user_stopped";
 
     private static SharedPreferences sPreferences;
+    private static SharedPreferences sAdbKeyPreferences;
 
     public static SharedPreferences getPreferences() {
         return sPreferences;
+    }
+
+    public static SharedPreferences getAdbKeyPreferences() {
+        return sAdbKeyPreferences;
     }
 
     @NonNull
@@ -61,8 +69,28 @@ public class ShizukuSettings {
 
     public static void initialize(Context context) {
         if (sPreferences == null) {
-            sPreferences = getSettingsStorageContext(context)
-                    .getSharedPreferences(NAME, Context.MODE_PRIVATE);
+            Context storageContext = getSettingsStorageContext(context);
+            sPreferences = storageContext.getSharedPreferences(NAME, Context.MODE_PRIVATE);
+            sAdbKeyPreferences = storageContext.getSharedPreferences(ADB_KEY_NAME, Context.MODE_PRIVATE);
+            migrateAdbKey();
+        }
+    }
+
+    /**
+     * The ADB pairing key used to live in "settings.xml", which is listed in the backup rules.
+     * Move it to its own file so it can never leave the device through backup or device transfer.
+     * Existing pairings keep working because the value is carried over once.
+     */
+    private static void migrateAdbKey() {
+        try {
+            if (sPreferences.contains(ADB_KEY_PREFERENCE_KEY)) {
+                String value = sPreferences.getString(ADB_KEY_PREFERENCE_KEY, null);
+                if (value != null && !sAdbKeyPreferences.contains(ADB_KEY_PREFERENCE_KEY)) {
+                    sAdbKeyPreferences.edit().putString(ADB_KEY_PREFERENCE_KEY, value).apply();
+                }
+                sPreferences.edit().remove(ADB_KEY_PREFERENCE_KEY).apply();
+            }
+        } catch (Throwable ignored) {
         }
     }
 

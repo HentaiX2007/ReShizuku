@@ -34,7 +34,7 @@ jobs:
             "ndk;29.0.13113456" \
             "cmake;3.31.1"
 
-      - name: Write release key (optional)
+      - name: Configure signing
         env:
           KEYSTORE: ${{ secrets.KEYSTORE }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -43,23 +43,26 @@ jobs:
         run: |
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 --decode > key.jks
-            {
-              echo "KEYSTORE_FILE=../key.jks"
-              echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
-              echo "KEYSTORE_ALIAS=$KEYSTORE_ALIAS"
-              echo "KEYSTORE_ALIAS_PASSWORD=$KEYSTORE_ALIAS_PASSWORD"
-            } > signing.properties
+            STORE_PASS="$KEYSTORE_PASSWORD"
+            ALIAS="$KEYSTORE_ALIAS"
+            KEY_PASS="$KEYSTORE_ALIAS_PASSWORD"
           else
-            # No release secrets: signing falls back to the debug keystore, so
-            # make sure one exists (fresh runners have none).
-            mkdir -p "$HOME/.android"
-            if [ ! -f "$HOME/.android/debug.keystore" ]; then
-              keytool -genkeypair -keystore "$HOME/.android/debug.keystore" \
-                -storepass android -keypass android -alias androiddebugkey \
-                -keyalg RSA -keysize 2048 -validity 10000 \
-                -dname "CN=Android Debug,O=Android,C=US"
-            fi
+            # No release secrets: sign CI artifacts with a throwaway build key.
+            # Relying on the debug-keystore fallback is fragile because its
+            # location differs between runners and is usually missing.
+            ALIAS=buildkey
+            STORE_PASS=buildkey
+            KEY_PASS=buildkey
+            keytool -genkeypair -keystore key.jks -storepass "$STORE_PASS" -keypass "$KEY_PASS" \
+              -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ReShizuku CI build,O=ReShizuku,C=US"
           fi
+          {
+            echo "KEYSTORE_FILE=../key.jks"
+            echo "KEYSTORE_PASSWORD=$STORE_PASS"
+            echo "KEYSTORE_ALIAS=$ALIAS"
+            echo "KEYSTORE_ALIAS_PASSWORD=$KEY_PASS"
+          } > signing.properties
 
       - name: Build with Gradle
         run: |

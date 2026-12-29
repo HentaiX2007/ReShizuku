@@ -49,6 +49,16 @@ jobs:
               echo "KEYSTORE_ALIAS=$KEYSTORE_ALIAS"
               echo "KEYSTORE_ALIAS_PASSWORD=$KEYSTORE_ALIAS_PASSWORD"
             } > signing.properties
+          else
+            # No release secrets: signing falls back to the debug keystore, so
+            # make sure one exists (fresh runners have none).
+            mkdir -p "$HOME/.android"
+            if [ ! -f "$HOME/.android/debug.keystore" ]; then
+              keytool -genkeypair -keystore "$HOME/.android/debug.keystore" \
+                -storepass android -keypass android -alias androiddebugkey \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
 
       - name: Build with Gradle

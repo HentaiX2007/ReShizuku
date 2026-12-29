@@ -199,4 +199,18 @@ With %1$s, in any terminal app, you can connect to and interact with the shell r
     <string name="home_autostart_button_miui">Open MIUI autostart settings</string>
     <string name="home_autostart_button_dismiss">Don\'t show again</string>
 
+    <string name="settings_update">Updates</string>
+    <string name="settings_update_auto">Check for updates automatically</string>
+    <string name="settings_update_auto_summary">Once a day in the background</string>
+    <string name="settings_check_update">Check for updates</string>
+    <string name="settings_check_update_summary">Check GitHub Releases for a new version</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_dialog_title">Version %1$s is available</string>
+    <string name="update_dialog_message">You have %1$s installed.</string>
+    <string name="update_dialog_update">Update</string>
+    <string name="update_dialog_later">Later</string>
+    <string name="update_dialog_release_page">Release page</string>
+    <string name="update_no_new">You are on the latest version</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_download_failed">Download failed</string>
 </resources>

@@ -29,7 +29,7 @@ apply from: 'api/manifest.gradle'
 // ReShizuku app version. Independent from api_version_* above, which is the
 // Shizuku API protocol version used for client compatibility.
 // Bump this single line for a release; versionCode is derived from it.
-def appVersionName = '14.0.0'
+def appVersionName = '14.0.1'
 def versionParts = appVersionName.tokenize('.').collect { it.toInteger() }
 
 ext {

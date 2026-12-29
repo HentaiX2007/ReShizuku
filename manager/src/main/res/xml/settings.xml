@@ -63,4 +63,19 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/settings_update">
+
+        <rikka.material.preference.MaterialSwitchPreference
+            android:defaultValue="true"
+            android:key="update_check_auto"
+            android:summary="@string/settings_update_auto_summary"
+            android:title="@string/settings_update_auto" />
+
+        <Preference
+            android:key="check_update"
+            android:summary="@string/settings_check_update_summary"
+            android:title="@string/settings_check_update" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>
